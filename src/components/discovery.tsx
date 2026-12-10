@@ -1,18 +1,11 @@
 'use client';
 
-import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Archive, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Archive, Search } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button, ButtonLink } from './ui';
 import { lastCompleteYear } from '@/lib/validation';
-import type { DataSource } from '@/lib/types';
-
-interface PublicReport {
-  share_id: string;
-  github_username: string;
-  year: number;
-  source: DataSource;
-}
+import type { ListedReport } from '@/lib/types';
+import { ReportGallery } from './report-gallery';
 
 const pageSize = 12;
 
@@ -22,7 +15,7 @@ export function Discovery() {
   const [year, setYear] = useState('');
   const [page, setPage] = useState(0);
   const [request, setRequest] = useState(0);
-  const [reports, setReports] = useState<PublicReport[]>([]);
+  const [reports, setReports] = useState<ListedReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ message: string; configuration: boolean } | null>(null);
 
@@ -156,25 +149,7 @@ export function Discovery() {
               {reports.length} {reports.length === 1 ? 'report' : 'reports'} on this page
               {search ? ` · Search: @${search}` : ''}
             </p>
-            <ul className="discovery-list">
-              {reports.map((report) => (
-                <li key={report.share_id}>
-                  <Link
-                    href={`/w/${encodeURIComponent(report.share_id)}`}
-                    className="discovery-row"
-                  >
-                    <span className="discovery-year">{report.year}</span>
-                    <span className="discovery-name">
-                      <strong>@{report.github_username}</strong>
-                      <small>
-                        {report.source === 'oauth' ? 'GitHub authorization' : 'Public data'}
-                      </small>
-                    </span>
-                    <ArrowUpRight size={21} aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ReportGallery reports={reports} />
           </>
         ) : (
           <div className="discovery-state">

@@ -28,6 +28,18 @@ export interface ReportEnvelope {
   report: WrappedReport;
   receipt: string;
 }
+export interface ListedReport {
+  share_id: string;
+  github_username: string;
+  year: number;
+  source: DataSource;
+  preview?: {
+    avatarUrl: string;
+    commits: Metric;
+    activeDays: Metric;
+    topLanguage: string | null;
+  };
+}
 export interface SavedReport {
   id: string;
   github_username: string;

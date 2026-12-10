@@ -201,11 +201,20 @@ export class ReportRepository {
       `SELECT r.share_id,r.github_username,r.year,r.updated_at,r.payload FROM reports r JOIN users u ON u.firebase_uid=r.user_id WHERE r.visibility='public' AND r.listed=1 AND u.deletion_pending=0 AND r.github_username LIKE ? AND (? IS NULL OR r.year=?) ORDER BY r.updated_at DESC,r.id LIMIT 12 OFFSET ?`,
       [`%${search}%`, year, year, offset],
     );
-    return rows.map(({ payload: data, updated_at, ...row }) => ({
-      ...row,
-      source: payload(data).source,
-      updated_at: new Date(Number(updated_at)).toISOString(),
-    }));
+    return rows.map(({ payload: data, updated_at, ...row }) => {
+      const report = payload(data);
+      return {
+        ...row,
+        source: report.source,
+        updated_at: new Date(Number(updated_at)).toISOString(),
+        preview: {
+          avatarUrl: report.avatarUrl,
+          commits: report.commits,
+          activeDays: report.activeDays,
+          topLanguage: report.languages[0]?.name ?? null,
+        },
+      };
+    });
   }
   async getCredential(uid: string) {
     const [row] = await this.db.query<{ encrypted_token: string }>(

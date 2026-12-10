@@ -24,6 +24,8 @@ const chapterStickers = [
   ['archive', 'share'],
 ] as const;
 
+const chapterSeconds = 12;
+
 function StoryAvatar({
   avatarUrl,
   username,
@@ -72,6 +74,11 @@ export function Story({
     );
   }, []);
   const scope = useRef<HTMLElement>(null);
+  const soundtrack = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [soundError, setSoundError] = useState(false);
+  const autoNext = playing && chapter < 8;
   const go = useCallback(
     (next: number) => {
       const value = Math.min(8, Math.max(0, next));
@@ -91,6 +98,41 @@ export function Story({
     window.addEventListener('popstate', readChapter);
     return () => window.removeEventListener('popstate', readChapter);
   }, [changeChapter]);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPlaying(!preference.matches);
+    sync();
+    preference.addEventListener('change', sync);
+    return () => preference.removeEventListener('change', sync);
+  }, []);
+  useEffect(() => {
+    if (!autoNext) return;
+    const timer = window.setTimeout(() => go(chapter + 1), chapterSeconds * 1000);
+    const pauseWhenHidden = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    document.addEventListener('visibilitychange', pauseWhenHidden);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', pauseWhenHidden);
+    };
+  }, [autoNext, chapter, go]);
+
+  async function toggleSound() {
+    const audio = soundtrack.current;
+    if (!audio) return;
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    setSoundError(false);
+    try {
+      audio.volume = 0.45;
+      await audio.play();
+    } catch {
+      setSoundError(true);
+    }
+  }
   useGSAP(
     () => {
       const number = scope.current?.querySelector('[data-story-counter]');
@@ -224,7 +266,26 @@ export function Story({
     Dec: 'December',
   };
   return (
-    <main ref={scope} id="main" className="story-page immersive-story" data-chapter={chapter + 1}>
+    <main
+      ref={scope}
+      id="main"
+      className="story-page immersive-story"
+      data-chapter={chapter + 1}
+      onFocusCapture={(event) => {
+        if (event.target.matches(':focus-visible') && !event.target.closest('.story-playback')) {
+          setPlaying(false);
+        }
+      }}
+    >
+      <audio
+        ref={soundtrack}
+        src="/audio/wrapped-after-hours.wav"
+        preload="none"
+        loop
+        onPlay={() => setSound(true)}
+        onPause={() => setSound(false)}
+        onError={() => setSoundError(true)}
+      />
       <StarAccents />
       <div className="story-outside">
         <Link href={exitHref}>← Back to Wrapped</Link>
@@ -243,15 +304,35 @@ export function Story({
             </Link>
           </div>
         </div>
+        <div className="story-playback">
+          {chapter < 8 && (
+            <button type="button" onClick={() => setPlaying(!playing)}>
+              {playing ? 'Pause auto-next' : 'Resume auto-next'}
+            </button>
+          )}
+          <button type="button" aria-pressed={sound} onClick={toggleSound}>
+            {sound ? 'Sound on' : 'Sound off'}
+          </button>
+          {soundError && <span role="status">Soundtrack unavailable</span>}
+        </div>
         <nav className="story-progress" aria-label="Story chapters">
           {chapters.map((c, i) => (
             <button
               key={c.eyebrow}
-              className={i <= chapter ? 'completed' : ''}
+              className={i < chapter || (i === chapter && !autoNext) ? 'completed' : ''}
               onClick={() => go(i)}
               aria-label={`Chapter ${i + 1}: ${c.eyebrow}`}
               aria-current={i === chapter ? 'step' : undefined}
-            />
+            >
+              {i === chapter && autoNext && (
+                <span
+                  key={chapter}
+                  className="story-timer"
+                  style={{ animationDuration: `${chapterSeconds}s` }}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
           ))}
         </nav>
         <p className="story-account">
@@ -313,9 +394,12 @@ export function Story({
             )}
             {chapter === 8 && (
               <div className="story-art-type" aria-hidden="true">
-                git
-                <br />
-                next.
+                <span className="story-art-line">
+                  <span>git</span>
+                </span>
+                <span className="story-art-line">
+                  <span>next.</span>
+                </span>
                 <small>YOUR NEXT CHAPTER IS UNWRITTEN</small>
               </div>
             )}

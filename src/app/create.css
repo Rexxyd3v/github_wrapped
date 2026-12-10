@@ -1,0 +1,104 @@
+.create-page {
+  padding-bottom: clamp(20px, 4vw, 54px);
+}
+.effects-root .create-heading {
+  padding: clamp(25px, 4vw, 54px) 0 clamp(20px, 3vw, 38px);
+}
+.effects-root .create-heading h1 {
+  font-size: clamp(38px, 6.2vw, 86px);
+  letter-spacing: -0.06em;
+}
+.create-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(235px, 1fr);
+  align-items: stretch;
+  border-block: 1px solid var(--border);
+}
+.create-form {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  min-width: 0;
+  padding: clamp(22px, 3.6vw, 56px) clamp(16px, 3vw, 44px) clamp(22px, 3.6vw, 56px) 0;
+}
+.create-form::before {
+  content: '';
+  position: absolute;
+  inset: -1px auto auto 0;
+  width: min(24%, 140px);
+  height: 2px;
+  background: var(--signal);
+  pointer-events: none;
+}
+.create-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(118px, 0.38fr);
+  gap: 14px;
+  align-items: start;
+}
+.create-field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+.create-field label {
+  font: 12px/1.4 var(--mono);
+  color: var(--ink);
+}
+.effects-root .create-field :is(input, select) {
+  min-height: 54px;
+  border-radius: 0;
+}
+.create-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.create-notes {
+  display: grid;
+  align-content: center;
+  padding: 12px clamp(15px, 2.2vw, 30px);
+  border-left: 1px solid var(--border);
+  background: #1b2017;
+}
+.create-notes > div {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 16px;
+}
+.create-notes > div + div {
+  border-top: 1px solid var(--border);
+}
+.create-notes svg {
+  margin-top: 2px;
+  color: var(--signal-violet);
+}
+.create-notes h2 {
+  font: 700 17px/1.15 var(--heading);
+}
+.create-notes p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .create-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .create-form {
+    padding-right: 0;
+  }
+  .create-notes {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}
+@media (max-width: 450px) {
+  .create-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

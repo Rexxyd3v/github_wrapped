@@ -5,14 +5,15 @@ import { LandingExperience } from '@/components/landing-experience';
 import { AnnualSignalBand } from '@/components/annual-signal-band';
 import { StickerCluster } from '@/components/page-sticker';
 import { StarSticker } from '@/components/star-sticker';
+import { FeaturedReports } from '@/components/report-gallery';
 import { lastCompleteYear } from '@/lib/validation';
 
 const chapters = [
-  { number: '02', title: 'Commits', text: 'Every commit counts.' },
-  { number: '03', title: 'Languages', text: 'See the code behind your projects.' },
-  { number: '06', title: 'Momentum', text: 'Find your most active month.' },
-  { number: '07', title: 'Calendar', text: 'Revisit the days you showed up.' },
-];
+  ['02', 'Commits', 'Your commit count for the year.'],
+  ['03', 'Languages', 'The languages in your repositories.'],
+  ['06', 'Momentum', 'Your most active month.'],
+  ['07', 'Calendar', 'Your GitHub contributions by day.'],
+] as const;
 
 export default function Home() {
   const year = lastCompleteYear();
@@ -60,7 +61,6 @@ export default function Home() {
                 <h2>See what you shipped.</h2>
                 <StickerCluster kinds={['terminal', 'calendar', 'build']} />
               </div>
-              <p>Explore your commits, languages, and busiest months in nine chapters.</p>
             </div>
             <div className="annual-actions">
               <ButtonLink href="/generate">
@@ -76,33 +76,22 @@ export default function Home() {
         <div className="annual-section-intro">
           <StarSticker shape="offset" />
           <h2 id="index-title">Inside the report</h2>
-          <p>See what Git Wrapped looks for in your GitHub activity.</p>
           <Link className="annual-link" href="/about#how-it-works">
             How reports work <ArrowRight size={18} aria-hidden="true" />
           </Link>
           <AnnualSignalBand />
         </div>
         <ol className="annual-chapter-list">
-          {chapters.map(({ number, title, text }) => (
-            <li key={number}>
-              <div className="annual-chapter-row">
-                <span className="annual-chapter-number">{number}</span>
-                <strong>{title}</strong>
-                <span className="annual-chapter-note">{text}</span>
-              </div>
+          {chapters.map(([number, title, description]) => (
+            <li key={number} className="annual-chapter-row">
+              <span className="annual-chapter-number">{number}</span>
+              <strong>{title}</strong>
+              <span className="annual-chapter-note">{description}</span>
             </li>
           ))}
         </ol>
       </section>
-      <section className="annual-close">
-        <div>
-          <h2>Your report. Your call.</h2>
-          <p>Keep it private, share a link, or download an image of your year.</p>
-        </div>
-        <ButtonLink href="/generate">
-          Create your Wrapped <ArrowUpRight size={18} aria-hidden="true" />
-        </ButtonLink>
-      </section>
+      <FeaturedReports />
     </LandingExperience>
   );
 }

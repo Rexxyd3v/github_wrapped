@@ -12,21 +12,41 @@ export function LandingExperience({ children }: { children: ReactNode }) {
         '(prefers-reduced-motion: no-preference)',
         () => {
           const select = gsap.utils.selector(scope.current);
-          gsap.from(select('.annual-title h1'), {
-            clipPath: 'inset(0 0 100% 0)',
-            y: 24,
-            duration: 0.7,
-            ease: 'power3.out',
-            clearProps: 'transform,clipPath',
-          });
-          gsap.from(select('.annual-build li'), {
-            y: 12,
-            opacity: 0.28,
-            stagger: 0.045,
-            duration: 0.5,
-            ease: 'power2.out',
-            clearProps: 'opacity,transform',
-          });
+          gsap
+            .timeline()
+            .from(select('.annual-title-line'), {
+              clipPath: 'inset(0 100% 0 0)',
+              x: (index) => (index === 0 ? -42 : 42),
+              y: 28,
+              skewY: -5,
+              stagger: 0.13,
+              duration: 0.64,
+              ease: 'power4.out',
+              clearProps: 'transform,clipPath',
+            })
+            .from(
+              select('.annual-build h2'),
+              {
+                clipPath: 'inset(0 0 100% 0)',
+                y: 28,
+                duration: 0.48,
+                ease: 'power4.out',
+                clearProps: 'transform,clipPath',
+              },
+              0.26,
+            )
+            .from(
+              select('.annual-build li'),
+              {
+                x: -20,
+                opacity: 0.35,
+                stagger: 0.085,
+                duration: 0.42,
+                ease: 'power3.out',
+                clearProps: 'opacity,transform',
+              },
+              0.43,
+            );
         },
         scope,
       );

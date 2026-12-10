@@ -1,8 +1,8 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowUpRight, LoaderCircle, Check } from 'lucide-react';
-import { Badge, Button, ButtonLink, Notice } from './ui';
+import { ArrowUpRight, LoaderCircle } from 'lucide-react';
+import { Button, Notice } from './ui';
 import { useSession } from './session';
 import { generationSchema, lastCompleteYear } from '@/lib/validation';
 import type { ReportEnvelope } from '@/lib/types';
@@ -62,64 +62,69 @@ export function GenerateForm() {
     }
   }
   return (
-    <div className="two-grid generate-grid">
-      <form className="card generate-card" onSubmit={generate} aria-busy={busy}>
-        <h2>Report details</h2>
-        <label htmlFor="username">GitHub username</label>
-        <input
-          id="username"
-          name="username"
-          placeholder="e.g. octocat"
-          value={username}
-          onChange={(e) => {
-            setUsername(e.target.value);
-            setAuthorized(false);
-          }}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          maxLength={39}
-          disabled={busy}
-          required
-          aria-describedby="username-help"
-        />
-        <p className="field-help" id="username-help">
-          Use any valid GitHub username. Public data by default.
-        </p>
-        <label htmlFor="year">Year</label>
-        <select
-          id="year"
-          value={year}
-          disabled={busy}
-          onChange={(e) => setYear(Number(e.target.value))}
-        >
-          {Array.from(
-            { length: new Date().getUTCFullYear() - 2007 },
-            (_, i) => new Date().getUTCFullYear() - i,
-          ).map((y) => (
-            <option value={y} key={y}>
-              {y}
-              {y === new Date().getUTCFullYear() ? ' · In progress' : ''}
-            </option>
-          ))}
-        </select>
-        {user && username.toLowerCase() === user.username.toLowerCase() && (
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={authorized}
-              onChange={(e) => setAuthorized(e.target.checked)}
-              disabled={busy}
-            />
-            <span>Use my GitHub authorization</span>
-          </label>
-        )}
-        {error && (
-          <Notice error>
-            {error}
-            {retryAt && <p>Try again after {new Date(retryAt).toLocaleTimeString()}.</p>}
-          </Notice>
-        )}
+    <form className="create-form" onSubmit={generate} aria-busy={busy}>
+      <div className="create-fields">
+        <div className="create-field">
+          <label htmlFor="username">GitHub username</label>
+          <input
+            id="username"
+            name="username"
+            placeholder="e.g. octocat"
+            value={username}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              setAuthorized(false);
+            }}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={39}
+            disabled={busy}
+            required
+            aria-describedby="username-help"
+          />
+          <p className="field-help" id="username-help">
+            Use your own profile or any public GitHub profile.
+          </p>
+        </div>
+        <div className="create-field">
+          <label htmlFor="year">Year</label>
+          <select
+            id="year"
+            value={year}
+            disabled={busy}
+            onChange={(e) => setYear(Number(e.target.value))}
+          >
+            {Array.from(
+              { length: new Date().getUTCFullYear() - 2007 },
+              (_, i) => new Date().getUTCFullYear() - i,
+            ).map((y) => (
+              <option value={y} key={y}>
+                {y}
+                {y === new Date().getUTCFullYear() ? ' · In progress' : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {user && username.toLowerCase() === user.username.toLowerCase() && (
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={authorized}
+            onChange={(e) => setAuthorized(e.target.checked)}
+            disabled={busy}
+          />
+          <span>Use my GitHub authorization</span>
+        </label>
+      )}
+      {error && (
+        <Notice error>
+          {error}
+          {retryAt && <p>Try again after {new Date(retryAt).toLocaleTimeString()}.</p>}
+        </Notice>
+      )}
+      <div className="create-submit">
         <Button type="submit" disabled={busy}>
           {busy ? (
             <>
@@ -131,52 +136,12 @@ export function GenerateForm() {
             </>
           )}
         </Button>
-        {busy ? (
-          <div className="generation-status" role="status">
-            <Check size={15} />
-            <span>Username validated. Requesting available activity from GitHub…</span>
-          </div>
-        ) : (
-          <p className="field-help">No account required. Nothing is published automatically.</p>
-        )}
-        {!user && (
-          <div className="sign-in-prompt">
-            <h3>Want to save your report?</h3>
-            <ButtonLink href="/signin" secondary>
-              Continue with GitHub
-            </ButtonLink>
-            <p className="field-help">
-              GitHub authorization is optional. You’ll review permissions before you continue.
-            </p>
-          </div>
-        )}
-      </form>
-      <aside className="stack">
-        <div className="card">
-          <Badge>Public data</Badge>
-          <h2>
-            A clear picture.
-            <br />
-            An honest one.
-          </h2>
-          <p>
-            We use available GitHub data. Unavailable statistics are marked, and language breakdowns
-            describe repositories—not time spent coding.
+        {busy && (
+          <p className="field-help" role="status">
+            Fetching activity from GitHub…
           </p>
-        </div>
-        <div className="card">
-          <h3>Your privacy comes first.</h3>
-          <p>
-            Nothing is published until you choose to share it. Signing in never makes a report
-            public.
-          </p>
-        </div>
-        <p className="aside-note">
-          A quiet year is still a year.
-          <br />
-          Your contribution count is never a measure of your worth.
-        </p>
-      </aside>
-    </div>
+        )}
+      </div>
+    </form>
   );
 }

@@ -44,7 +44,7 @@
   .about-intro-copy,
   .explore-intro > p,
   .signin-access,
-  .generate-grid {
+  .create-workbench {
     animation: content-arrive 0.72s 0.14s cubic-bezier(0.2, 0.75, 0.25, 1) both;
   }
 
@@ -79,5 +79,83 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-experience .annual-issue > strong {
+    position: relative;
+    width: max-content;
+  }
+  .landing-experience .annual-issue > strong::after {
+    content: '';
+    position: absolute;
+    inset: 6% -6px;
+    pointer-events: none;
+    background: linear-gradient(
+      112deg,
+      transparent 38%,
+      #c8a8ff62 48%,
+      #f8f7f2a0 50%,
+      transparent 62%
+    );
+    background-size: 300% 100%;
+    animation: annual-year-scan 4.7s ease-in-out infinite;
+    mix-blend-mode: screen;
+  }
+  .landing-experience .star-sticker {
+    animation: annual-star-kick 5.8s var(--shine-phase, 0s) cubic-bezier(0.32, 0, 0.18, 1) infinite;
+  }
+  .landing-experience .sticker-cluster .page-sticker svg {
+    animation-name: annual-sticker-kick;
+    animation-duration: 4.7s;
+  }
+}
+
+@keyframes annual-year-scan {
+  0%,
+  14% {
+    background-position: 100% 0;
+  }
+  38%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes annual-star-kick {
+  0%,
+  32%,
+  100% {
+    scale: 1;
+  }
+  13% {
+    scale: 1.28;
+    transform: rotate(24deg);
+  }
+  22% {
+    scale: 0.94;
+    transform: rotate(-6deg);
+  }
+  32%,
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes annual-sticker-kick {
+  0%,
+  28%,
+  100% {
+    translate: 0 1px;
+    rotate: -4deg;
+  }
+  11% {
+    translate: 0 -13px;
+    rotate: 14deg;
+  }
+  20% {
+    translate: 0 3px;
+    rotate: -8deg;
   }
 }
