@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, Archive, Search } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button, ButtonLink } from './ui';
-import { lastCompleteYear } from '@/lib/validation';
+import { currentWrappedYear } from '@/lib/validation';
 import type { ListedReport } from '@/lib/types';
 import { ReportGallery } from './report-gallery';
 
@@ -55,6 +55,7 @@ export function Discovery() {
   }, [search, year, page, request]);
 
   const disabled = error?.configuration === true;
+  const currentYear = currentWrappedYear();
   const filtered = Boolean(search || year);
 
   function clearFilters() {
@@ -110,8 +111,8 @@ export function Discovery() {
             }}
           >
             <option value="">All years</option>
-            {Array.from({ length: lastCompleteYear() - 2007 }, (_, index) => (
-              <option key={index}>{lastCompleteYear() - index}</option>
+            {Array.from({ length: currentYear - 2007 }, (_, index) => (
+              <option key={index}>{currentYear - index}</option>
             ))}
           </select>
         </label>

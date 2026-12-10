@@ -1,13 +1,16 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { Settings, Plus, LoaderCircle } from 'lucide-react';
 import { useSession } from './session';
 import { Badge, Button, ButtonLink, MetricCard, Notice } from './ui';
 import { ConfirmDialog } from './confirm-dialog';
+import { OverviewReportCards } from './overview-report-cards';
 import type { SavedReport } from '@/lib/types';
+import { currentWrappedYear } from '@/lib/validation';
 
-export function Dashboard() {
+export function Dashboard({ overview = false }: { overview?: boolean } = {}) {
   const { user, loading: sessionLoading } = useSession();
   const [reports, setReports] = useState<SavedReport[]>([]),
     [loading, setLoading] = useState(true),
@@ -84,22 +87,37 @@ export function Dashboard() {
         <ButtonLink href="/signin">Sign in with GitHub</ButtonLink>
       </div>
     );
-  const filtered = reports.filter(
-    (r) =>
-      (year === 'all' || r.year === Number(year)) &&
-      (visibility === 'all' || r.visibility === visibility),
-  );
+  const visibleReports = overview
+    ? reports.slice(0, 3)
+    : reports.filter(
+        (r) =>
+          (year === 'all' || r.year === Number(year)) &&
+          (visibility === 'all' || r.visibility === visibility),
+      );
+  const currentYear = currentWrappedYear();
+  const createHref = `/generate?${new URLSearchParams({ username: user.username, year: String(currentYear) })}`;
   return (
     <>
       <div className="page-heading dashboard-top">
         <div className="heading-row">
           <div className="stack">
-            <Badge>Your workspace</Badge>
-            <h1>Your years. All here.</h1>
-            <p className="muted">Signed in as @{user.username}</p>
+            <h1>
+              {overview ? (
+                <span className="split-ink">Your overview.</span>
+              ) : (
+                'Your years. All here.'
+              )}
+            </h1>
+            <p className="dashboard-profile muted">
+              {user.avatarUrl && (
+                <Image src={user.avatarUrl} alt="" width={32} height={32} unoptimized />
+              )}
+              <span>@{user.username}</span>
+            </p>
           </div>
-          <ButtonLink href="/generate">
-            New Wrapped <Plus size={17} />
+          <ButtonLink href={createHref}>
+            {overview ? `Create ${currentYear} Wrapped` : 'New Wrapped'}{' '}
+            <Plus size={17} aria-hidden="true" />
           </ButtonLink>
         </div>
         <Link className="account-link" href="/account">
@@ -119,7 +137,7 @@ export function Dashboard() {
           </Notice>
         </div>
       )}
-      <div className="four-grid">
+      <div className="three-grid">
         <MetricCard
           label="Saved reports"
           value={String(reports.length)}
@@ -135,39 +153,46 @@ export function Dashboard() {
           value={reports.length ? String(Math.max(...reports.map((r) => r.year))) : '—'}
           note="Your latest saved year"
         />
-        <MetricCard label="Connected account" value="GitHub" note="Manage in account settings" />
       </div>
       <div className="section-heading">
-        <h2>Your archive</h2>
-        <div className="filters">
-          <label className="sr-only" htmlFor="archive-year">
-            Filter by year
-          </label>
-          <select id="archive-year" value={year} onChange={(e) => setYear(e.target.value)}>
-            <option value="all">All years</option>
-            {[...new Set(reports.map((r) => r.year))]
-              .sort((a, b) => b - a)
-              .map((y) => (
-                <option key={y}>{y}</option>
-              ))}
-          </select>
-          <label className="sr-only" htmlFor="archive-visibility">
-            Filter by visibility
-          </label>
-          <select
-            id="archive-visibility"
-            value={visibility}
-            onChange={(e) => setVisibility(e.target.value)}
-          >
-            <option value="all">All visibility</option>
-            <option value="private">Private</option>
-            <option value="public">Public</option>
-          </select>
-        </div>
+        <h2>{overview ? 'Recent reports' : 'Your archive'}</h2>
+        {overview ? (
+          <Link className="account-link" href="/dashboard">
+            View full archive
+          </Link>
+        ) : (
+          <div className="filters">
+            <label className="sr-only" htmlFor="archive-year">
+              Filter by year
+            </label>
+            <select id="archive-year" value={year} onChange={(e) => setYear(e.target.value)}>
+              <option value="all">All years</option>
+              {[...new Set(reports.map((r) => r.year))]
+                .sort((a, b) => b - a)
+                .map((y) => (
+                  <option key={y}>{y}</option>
+                ))}
+            </select>
+            <label className="sr-only" htmlFor="archive-visibility">
+              Filter by visibility
+            </label>
+            <select
+              id="archive-visibility"
+              value={visibility}
+              onChange={(e) => setVisibility(e.target.value)}
+            >
+              <option value="all">All visibility</option>
+              <option value="private">Private</option>
+              <option value="public">Public</option>
+            </select>
+          </div>
+        )}
       </div>
-      {filtered.length ? (
+      {visibleReports.length && overview ? (
+        <OverviewReportCards reports={visibleReports} />
+      ) : visibleReports.length ? (
         <div className="three-grid">
-          {filtered.map((r) => (
+          {visibleReports.map((r) => (
             <article className="card report-card" key={r.id}>
               <div className="report-year">{r.year}</div>
               <h3>Your year. Your code.</h3>
@@ -206,16 +231,18 @@ export function Dashboard() {
               ? 'Choose another year or visibility.'
               : 'Generate a Wrapped, then save it to start your personal archive. Reports remain private until you publish them.'}
           </p>
-          <ButtonLink href="/generate">Create a Wrapped</ButtonLink>
+          {!overview && <ButtonLink href={createHref}>Create a Wrapped</ButtonLink>}
         </div>
       )}
-      <div className="card archive-info">
-        <h3>One report per developer, per year.</h3>
-        <p>
-          Already saved that year? Open it from your archive, or explicitly regenerate and replace
-          it. Replacing revokes its previous public link.
-        </p>
-      </div>
+      {!overview && (
+        <div className="card archive-info">
+          <h3>One report per developer, per year.</h3>
+          <p>
+            Already saved that year? Open it from your archive, or explicitly regenerate and replace
+            it. Replacing revokes its previous public link.
+          </p>
+        </div>
+      )}
       {deleting && (
         <ConfirmDialog
           title={`Delete your ${deleting.year} report?`}

@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 import { Button, Notice } from './ui';
 import { useSession } from './session';
-import { generationSchema, lastCompleteYear } from '@/lib/validation';
+import { currentWrappedYear, generationSchema } from '@/lib/validation';
 import type { ReportEnvelope } from '@/lib/types';
 
 export function GenerateForm() {
@@ -12,7 +12,8 @@ export function GenerateForm() {
     router = useRouter();
   const { user } = useSession();
   const [username, setUsername] = useState(search.get('username') || '');
-  const [year, setYear] = useState(Number(search.get('year')) || lastCompleteYear());
+  const currentYear = currentWrappedYear();
+  const [year, setYear] = useState(Number(search.get('year')) || currentYear);
   const [authorized, setAuthorized] = useState(false),
     [busy, setBusy] = useState(false);
   const [error, setError] = useState(''),
@@ -95,13 +96,10 @@ export function GenerateForm() {
             disabled={busy}
             onChange={(e) => setYear(Number(e.target.value))}
           >
-            {Array.from(
-              { length: new Date().getUTCFullYear() - 2007 },
-              (_, i) => new Date().getUTCFullYear() - i,
-            ).map((y) => (
+            {Array.from({ length: currentYear - 2007 }, (_, i) => currentYear - i).map((y) => (
               <option value={y} key={y}>
                 {y}
-                {y === new Date().getUTCFullYear() ? ' · In progress' : ''}
+                {y === currentYear ? ' · In progress' : ''}
               </option>
             ))}
           </select>

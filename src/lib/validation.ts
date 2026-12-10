@@ -7,9 +7,11 @@ export const usernameSchema = z
   .max(39)
   .regex(/^[a-z\d](?:[a-z\d-]*[a-z\d])?$/i, 'Use a valid GitHub username, without @ or a URL.')
   .refine((s) => !s.includes('--'), 'GitHub usernames cannot contain consecutive hyphens.');
+export const currentWrappedYear = () => new Date().getUTCFullYear();
+
 export const generationSchema = z.object({
   username: usernameSchema,
-  year: z.number().int().min(2008).max(new Date().getUTCFullYear()),
+  year: z.number().int().min(2008).max(currentWrappedYear()),
   authorized: z.boolean().default(false),
   regenerate: z.boolean().default(false),
 });
@@ -22,7 +24,6 @@ export const visibilitySchema = z.object({
   listed: z.boolean().default(false),
 });
 export const uuidSchema = z.uuid();
-export const lastCompleteYear = () => new Date().getUTCFullYear() - 1;
 export function formatMetric(value: number | null) {
   return value === null ? 'Unavailable' : new Intl.NumberFormat('en-US').format(value);
 }

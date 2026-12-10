@@ -54,9 +54,7 @@ export async function GET(request: Request) {
       path: '/',
       maxAge: SESSION_MAX_AGE,
     });
-    return NextResponse.redirect(
-      `${appOrigin()}${user.deletionPending ? '/account' : '/dashboard'}`,
-    );
+    return NextResponse.redirect(`${appOrigin()}${user.deletionPending ? '/account' : '/'}`);
   } catch {
     return NextResponse.redirect(`${appOrigin()}/signin?error=authorization`);
   }
