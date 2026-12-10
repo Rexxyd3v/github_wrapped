@@ -1,0 +1,9 @@
+node_modules
+.next
+.npm-cache
+package-lock.json
+figma-design-state.json
+test-results
+playwright-report
+next-env.d.ts
+AGENTS.md

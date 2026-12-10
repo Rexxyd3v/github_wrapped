@@ -1,0 +1,92 @@
+.immersive-story .story-body {
+  --scene-shift: 24px;
+  animation: none;
+}
+.immersive-story .story-body[data-direction='backward'] {
+  --scene-shift: -24px;
+}
+.immersive-story .story-title.numeric {
+  font-variant-numeric: tabular-nums;
+}
+.immersive-story .story-progress button {
+  transition:
+    color 0.22s,
+    background-color 0.22s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-copy-column > :is(.story-eyebrow, .story-copy, .story-chapter-label) {
+    animation: chapter-line 0.56s cubic-bezier(0.18, 0.7, 0.25, 1) both;
+  }
+  .story-copy-column > .story-copy {
+    animation-delay: 100ms;
+  }
+  .story-copy-column > .story-chapter-label {
+    animation-delay: 145ms;
+  }
+  .story-copy-column > .story-title {
+    animation: chapter-title 0.66s cubic-bezier(0.16, 0.74, 0.23, 1) both;
+  }
+  .immersive-story .story-visual {
+    animation: chapter-plate 0.68s cubic-bezier(0.16, 0.74, 0.23, 1) both;
+  }
+  .immersive-story .story-art-type {
+    animation: chapter-cover 0.85s cubic-bezier(0.16, 0.74, 0.23, 1) both;
+  }
+  .immersive-story .story-achievements > span {
+    animation: chapter-line 0.45s cubic-bezier(0.18, 0.7, 0.25, 1) both;
+  }
+  .immersive-story .story-achievements > span:nth-of-type(2) {
+    animation-delay: 90ms;
+  }
+  .immersive-story .story-achievements > span:nth-of-type(3) {
+    animation-delay: 180ms;
+  }
+}
+@keyframes chapter-line {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--scene-shift) / 2));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes chapter-title {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translate(var(--scene-shift), 18px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: translate(0, 0);
+  }
+}
+@keyframes chapter-plate {
+  from {
+    opacity: 0;
+    transform: translateX(var(--scene-shift)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes chapter-cover {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(36px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: translateY(0);
+  }
+}
+@media (max-width: 760px) {
+  .immersive-story .story-body {
+    --scene-shift: 12px;
+  }
+  .immersive-story .story-body[data-direction='backward'] {
+    --scene-shift: -12px;
+  }
+}

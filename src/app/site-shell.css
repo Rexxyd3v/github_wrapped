@@ -1,0 +1,149 @@
+.effects-root .nav > a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  position: relative;
+  padding-inline: 4px;
+}
+.effects-root .nav > a[aria-current='page'] {
+  color: var(--signal);
+}
+.effects-root .nav > a:not(.button)[aria-current='page']::after {
+  position: absolute;
+  inset: auto 4px 4px;
+  height: 2px;
+  background: currentColor;
+  content: '';
+}
+.effects-root .nav .nav-account {
+  min-height: 44px;
+  padding-inline: 20px;
+}
+.effects-root .nav .nav-account[aria-current='page'] {
+  border-color: var(--signal);
+}
+
+.signin-spread {
+  display: grid;
+  grid-template: 'intro access' auto 'notes access' 1fr / minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 40px clamp(32px, 6vw, 90px);
+  align-items: start;
+  margin: clamp(24px, 5vw, 72px) 0 24px;
+}
+.signin-intro {
+  grid-area: intro;
+}
+.signin-intro h1 {
+  font: 700 clamp(45px, 6.25vw, 90px)/0.98 var(--display);
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+  max-width: 11ch;
+  overflow-wrap: anywhere;
+}
+.signin-intro h1 span {
+  color: var(--signal);
+}
+.signin-kicker {
+  font: 13px/1.4 var(--mono);
+  color: var(--signal);
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+.signin-intro > p:last-child {
+  margin-top: 16px;
+  max-width: 38ch;
+  color: var(--muted);
+}
+.signin-access {
+  grid-area: access;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--signal);
+  background: #10110fe8;
+  padding: clamp(24px, 3.5vw, 46px);
+  display: grid;
+  gap: 13px;
+}
+.signin-github {
+  color: var(--signal);
+  margin-bottom: 6px;
+}
+.signin-access h2 {
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.06;
+  max-width: 19ch;
+}
+.signin-access p,
+.signin-notes p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.signin-access .signin-primary {
+  justify-content: space-between;
+  margin-top: 7px;
+}
+.signin-guest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 10px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.signin-guest svg,
+.signin-guest:hover,
+.signin-legal a:hover {
+  color: var(--signal);
+}
+.signin-legal {
+  font-size: 12px;
+}
+.signin-legal a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.signin-notes {
+  grid-area: notes;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.signin-notes > div {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+.signin-notes svg {
+  color: var(--signal);
+}
+.signin-notes h2 {
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.signin-notes p {
+  font-size: 13px;
+  margin-top: 5px;
+}
+@media (max-width: 760px) {
+  .signin-spread {
+    grid-template: 'intro' auto 'access' auto 'notes' auto / minmax(0, 1fr);
+    gap: 24px;
+  }
+  .signin-intro h1 {
+    max-width: 14ch;
+    font-size: clamp(35px, 10vw, 62px);
+  }
+  .signin-notes {
+    grid-template-columns: 1fr;
+  }
+  .effects-root .nav.open > a:not(.button) {
+    width: 100%;
+  }
+  .effects-root .nav.open > a:not(.button)[aria-current='page']::after {
+    right: auto;
+    width: 22px;
+  }
+}
