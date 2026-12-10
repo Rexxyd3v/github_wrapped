@@ -155,7 +155,7 @@ export function Dashboard({ overview = false }: { overview?: boolean } = {}) {
         />
       </div>
       <div className="section-heading">
-        <h2>{overview ? 'Recent reports' : 'Your archive'}</h2>
+        <h2>{overview ? 'Your year, three perspectives' : 'Your archive'}</h2>
         {overview ? (
           <Link className="account-link" href="/dashboard">
             View full archive
