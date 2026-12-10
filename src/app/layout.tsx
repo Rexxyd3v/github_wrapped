@@ -9,6 +9,7 @@ import './story-motion.css';
 import './page-stickers.css';
 import './explore.css';
 import './about.css';
+import './edition-motion.css';
 import { SessionProvider } from '@/components/session';
 
 export const metadata: Metadata = {

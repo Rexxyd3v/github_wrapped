@@ -40,9 +40,6 @@
   max-width: 11ch;
   overflow-wrap: anywhere;
 }
-.signin-intro h1 span {
-  color: var(--signal);
-}
 .signin-kicker {
   font: 13px/1.4 var(--mono);
   color: var(--signal);

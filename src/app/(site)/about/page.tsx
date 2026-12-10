@@ -29,8 +29,10 @@ export default function About() {
     <div className="about-page">
       <header className="about-intro">
         <h1>
-          A year of work.
-          <br />A story that’s yours<span>.</span>
+          <span className="split-ink">
+            A year of work.
+            <br />A story that’s yours.
+          </span>
         </h1>
         <div className="about-intro-copy">
           <p>

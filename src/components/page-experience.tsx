@@ -29,14 +29,16 @@ export function PageExperience({ children }: { children: ReactNode }) {
       media.add(
         '(prefers-reduced-motion: no-preference)',
         () => {
-          const heading = scope.current?.querySelector('.page-heading h1, .empty-state h1');
+          const heading = scope.current?.querySelector(
+            '.page-heading h1, .empty-state h1, h1:has(.split-ink)',
+          );
           if (!heading) return;
           gsap.from(heading, {
             clipPath: 'inset(0 0 100% 0)',
             y: 22,
             duration: 0.7,
             ease: 'power3.out',
-            clearProps: 'all',
+            clearProps: 'transform,clipPath',
           });
         },
         scope,
@@ -49,8 +51,8 @@ export function PageExperience({ children }: { children: ReactNode }) {
     <div ref={scope} className="page-experience" data-page={route || 'home'}>
       {section && (
         <div className="page-registration">
-          <span>
-            <i /> {section.label}
+          <span className="signal-pulse">
+            <i aria-hidden="true" /> {section.label}
           </span>
           <StickerCluster kinds={section.stickers} />
         </div>

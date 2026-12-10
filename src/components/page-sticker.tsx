@@ -1,6 +1,6 @@
 type StickerKind =
   'build' | 'discover' | 'archive' | 'lock' | 'docs' | 'share' | 'terminal' | 'calendar' | 'pulse';
-type Finish = 'wire' | 'ink' | 'paper';
+type Finish = 'wire' | 'ink' | 'violet';
 
 const cutouts: Record<StickerKind, string> = {
   build: 'M7 6H42L57 19V38L49 46H6L2 38V12Z',
@@ -56,7 +56,8 @@ const drawings: Record<StickerKind, React.ReactNode> = {
   ),
   terminal: (
     <>
-      <path d="M8 13h44v24H8zm0 6h44M15 25l5 3-5 3m10 1h9m5-7h7m-7 5h7" />
+      <path d="M8 13h44v24H8zm0 6h44M15 25l5 3-5 3m19-6h7m-7 5h7" />
+      <path className="sticker-cursor" d="M25 32h7" />
       <path d="M13 16h1m4 0h1m4 0h1" strokeWidth="2" />
     </>
   ),
@@ -103,7 +104,7 @@ function PageSticker({ kind, finish }: { kind: StickerKind; finish: Finish }) {
   );
 }
 
-const finishes = ['wire', 'paper', 'ink'] as const;
+const finishes = ['wire', 'violet', 'ink'] as const;
 
 export function StickerCluster({
   kinds,

@@ -11,9 +11,6 @@
   letter-spacing: -0.065em;
   text-transform: uppercase;
 }
-.about-intro h1 span {
-  color: var(--signal);
-}
 .about-intro-copy {
   border-left: 1px solid var(--border);
   padding: 3px 0 4px clamp(17px, 2.3vw, 34px);

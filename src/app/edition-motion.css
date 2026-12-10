@@ -1,0 +1,83 @@
+:root {
+  --signal-violet: #c8a8ff;
+}
+
+@media screen and (forced-colors: none) {
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .split-ink,
+    .immersive-story:is(
+        [data-chapter='2'],
+        [data-chapter='4'],
+        [data-chapter='6'],
+        [data-chapter='7'],
+        [data-chapter='8']
+      )
+      .story-title-ink {
+      background-image: linear-gradient(#f8f7f2 50%, var(--split-accent, var(--signal)) 50%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+  }
+}
+
+.split-ink-violet {
+  --split-accent: var(--signal-violet);
+}
+
+.page-registration > .signal-pulse,
+.annual-title > .signal-pulse,
+.signin-kicker.signal-pulse {
+  color: var(--ink);
+}
+.page-registration > .signal-pulse i {
+  background: var(--signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal-pulse {
+    animation: label-pulse 5.4s ease-in-out infinite;
+  }
+
+  .about-intro-copy,
+  .explore-intro > p,
+  .signin-access,
+  .generate-grid {
+    animation: content-arrive 0.72s 0.14s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  .effects-root .button:focus-visible svg {
+    transform: translate(3px, -3px);
+  }
+}
+
+@keyframes label-pulse {
+  12%,
+  28% {
+    color: var(--signal);
+    text-shadow: 0 0 9px color-mix(in srgb, var(--signal) 45%, transparent);
+  }
+  45%,
+  90% {
+    color: var(--ink);
+    text-shadow: none;
+  }
+  61%,
+  73% {
+    color: var(--signal-violet);
+    text-shadow: 0 0 9px color-mix(in srgb, var(--signal-violet) 45%, transparent);
+  }
+}
+
+@keyframes content-arrive {
+  from {
+    opacity: 0.55;
+    transform: translateY(13px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

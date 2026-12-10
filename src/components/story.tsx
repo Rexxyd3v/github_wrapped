@@ -242,14 +242,14 @@ export function Story({
               {chapter === 1 && report.commits !== null ? (
                 <>
                   <span className="sr-only">{current.title}</span>
-                  <span data-story-counter aria-hidden="true">
+                  <span className="story-title-ink" data-story-counter aria-hidden="true">
                     {current.title}
                   </span>
                 </>
-              ) : chapter === 5 && peak ? (
-                monthNames[peak.month] || peak.month
               ) : (
-                current.title
+                <span className="story-title-ink">
+                  {chapter === 5 && peak ? monthNames[peak.month] || peak.month : current.title}
+                </span>
               )}
             </h1>
             <p className="story-copy">{current.copy}</p>

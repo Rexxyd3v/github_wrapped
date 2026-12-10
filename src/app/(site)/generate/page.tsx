@@ -5,7 +5,9 @@ export default function GeneratePage() {
   return (
     <>
       <div className="page-heading">
-        <h1>Create your Wrapped.</h1>
+        <h1>
+          <span className="split-ink">Create your Wrapped.</span>
+        </h1>
         <p>Choose a GitHub username and the year you want to revisit.</p>
       </div>
       <Suspense fallback={<p>Loading your preferences…</p>}>

@@ -15,9 +15,9 @@ export default async function SignIn({
   return (
     <section className="signin-spread" aria-labelledby="signin-title">
       <div className="signin-intro">
-        <p className="signin-kicker">Your private archive</p>
+        <p className="signin-kicker signal-pulse">Your private archive</p>
         <h1 id="signin-title">
-          Keep your years together<span>.</span>
+          <span className="split-ink">Keep your years together.</span>
         </h1>
         <p>Save your annual reports, revisit past reports, and decide what to share.</p>
       </div>

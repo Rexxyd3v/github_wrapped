@@ -70,9 +70,6 @@
   letter-spacing: -0.023em;
   text-transform: uppercase;
 }
-.annual-title h1 .annual-period {
-  color: var(--signal);
-}
 .annual-issue {
   align-self: stretch;
   position: relative;

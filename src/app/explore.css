@@ -13,9 +13,6 @@
   letter-spacing: -0.065em;
   max-width: 12ch;
 }
-.explore-intro h1 span {
-  color: var(--signal);
-}
 .explore-intro > p {
   max-width: 31ch;
   color: var(--muted);

@@ -34,7 +34,7 @@ export function AnnualSignalBand() {
               key={first + index}
               className="signal-chevron"
               data-weight={weight}
-              style={{ animationDelay: `${(first + index) * 135 + 100}ms` }}
+              style={{ animationDelay: `${(first + index) * 110 + 100}ms` }}
             />
           ))}
         </span>

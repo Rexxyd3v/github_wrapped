@@ -9,7 +9,7 @@ export default function Explore() {
     <div className="explore-page">
       <header className="explore-intro">
         <h1>
-          The public archive<span>.</span>
+          <span className="split-ink split-ink-violet">The public archive.</span>
         </h1>
         <p>Find annual GitHub reports that developers chose to publish and list.</p>
       </header>

@@ -19,12 +19,10 @@ export default function Home() {
     <LandingExperience>
       <section className="annual-front" aria-labelledby="annual-title">
         <div className="annual-title">
-          <p>The developer annual</p>
+          <p className="signal-pulse">The developer annual</p>
           <h1 id="annual-title">
-            <span className="annual-title-line">Your year</span>{' '}
-            <span className="annual-title-line">
-              in code<span className="annual-period">.</span>
-            </span>
+            <span className="annual-title-line split-ink">Your year</span>{' '}
+            <span className="annual-title-line split-ink">in code.</span>
           </h1>
         </div>
         <div className="annual-spread">
@@ -51,7 +49,7 @@ export default function Home() {
           <div className="annual-entry">
             <div className="annual-issue">
               <span>Latest full year</span>
-              <strong>{year}</strong>
+              <strong className="split-ink">{year}</strong>
             </div>
             <div className="annual-entry-copy">
               <div className="sticker-heading">
