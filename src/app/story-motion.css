@@ -64,6 +64,21 @@
 .story-playback button:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
+.effects-root .story-playback select {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+.story-playback select option {
+  color: var(--ink);
+  background: var(--bg);
+}
 .story-timer {
   position: absolute;
   inset: 0;

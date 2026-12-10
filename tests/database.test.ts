@@ -37,6 +37,7 @@ beforeAll(async () => {
   );
   engine.exec(
     source
+      .split('-- Table definitions')[1]
       .replace(/^\s*INDEX .+\n/gm, '')
       .replace(/UNIQUE KEY (\w+) /g, 'CONSTRAINT $1 UNIQUE ')
       .replace(/,\s*\)/g, ')')

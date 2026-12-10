@@ -20,7 +20,9 @@ try {
     new URL('../tidb/migrations/001_initial.sql', import.meta.url),
     'utf8',
   );
-  for (const sql of source
+  // The connection already selected the configured database.
+  const tables = source.split('-- Table definitions')[1];
+  for (const sql of tables
     .replace(/^--.*$/gm, '')
     .split(';')
     .map((s) => s.trim())

@@ -1,5 +1,10 @@
 -- TiDB 6.6+ / MySQL 8 compatible. Run with: npm run db:migrate
 -- All timestamps are UTC epoch milliseconds, avoiding server timezone ambiguity.
+-- Run these two statements for a standalone setup in MySQL Workbench.
+CREATE DATABASE IF NOT EXISTS github_wrapped DEFAULT CHARACTER SET utf8mb4;
+USE github_wrapped;
+
+-- Table definitions
 CREATE TABLE IF NOT EXISTS users (
   firebase_uid VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
   github_id VARCHAR(32) NOT NULL UNIQUE,

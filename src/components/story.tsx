@@ -25,6 +25,10 @@ const chapterStickers = [
 ] as const;
 
 const chapterSeconds = 12;
+const soundtracks = [
+  { title: 'Turning Pages', src: '/audio/turning_pages-wrapped-in-wool-448306.mp3' },
+  { title: 'Old School Groove', src: '/audio/alex-morgan-boom-bap-old-school-groove-573879.mp3' },
+] as const;
 
 function StoryAvatar({
   avatarUrl,
@@ -118,20 +122,31 @@ export function Story({
     };
   }, [autoNext, chapter, go]);
 
-  async function toggleSound() {
-    const audio = soundtrack.current;
-    if (!audio) return;
-    if (!audio.paused) {
-      audio.pause();
-      return;
-    }
+  async function playSoundtrack(audio: HTMLAudioElement) {
     setSoundError(false);
     try {
       audio.volume = 0.45;
       await audio.play();
-    } catch {
-      setSoundError(true);
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setSoundError(true);
     }
+  }
+
+  function toggleSound() {
+    const audio = soundtrack.current;
+    if (!audio) return;
+    if (audio.paused) void playSoundtrack(audio);
+    else audio.pause();
+  }
+
+  function changeSoundtrack(src: string) {
+    const audio = soundtrack.current;
+    if (!audio) return;
+    const wasPlaying = !audio.paused;
+    setSoundError(false);
+    setSound(false);
+    audio.src = src;
+    if (wasPlaying) void playSoundtrack(audio);
   }
   useGSAP(
     () => {
@@ -279,7 +294,7 @@ export function Story({
     >
       <audio
         ref={soundtrack}
-        src="/audio/wrapped-after-hours.wav"
+        src={soundtracks[0].src}
         preload="none"
         loop
         onPlay={() => setSound(true)}
@@ -313,6 +328,17 @@ export function Story({
           <button type="button" aria-pressed={sound} onClick={toggleSound}>
             {sound ? 'Sound on' : 'Sound off'}
           </button>
+          <select
+            aria-label="Soundtrack"
+            defaultValue={soundtracks[0].src}
+            onChange={(event) => changeSoundtrack(event.target.value)}
+          >
+            {soundtracks.map(({ title, src }) => (
+              <option value={src} key={src}>
+                {title}
+              </option>
+            ))}
+          </select>
           {soundError && <span role="status">Soundtrack unavailable</span>}
         </div>
         <nav className="story-progress" aria-label="Story chapters">
