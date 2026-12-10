@@ -60,6 +60,9 @@ body {
 .effects-root .brand .github-logo {
   color: var(--signal);
 }
+.effects-root .header .brand .github-logo {
+  color: #fff;
+}
 .effects-root .nav > a {
   font-family: var(--body);
 }

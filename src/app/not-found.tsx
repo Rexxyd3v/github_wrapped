@@ -1,7 +1,9 @@
 import { ButtonLink, Brand } from '@/components/ui';
+import { StarAccents } from '@/components/star-sticker';
 export default function NotFound() {
   return (
     <main id="main" className="error-page">
+      <StarAccents />
       <Brand />
       <h1>This report isn’t available.</h1>
       <p>

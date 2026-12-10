@@ -1,16 +1,36 @@
+import type { CSSProperties } from 'react';
 import type { WrappedReport } from '@/lib/types';
+
 export function Heatmap({
   calendar,
   dark = false,
+  showMonths = false,
 }: {
   calendar: WrappedReport['calendar'];
   dark?: boolean;
+  showMonths?: boolean;
 }) {
   if (!calendar.length)
     return <p className="muted">Contribution calendar unavailable for this data source.</p>;
   const offset = new Date(`${calendar[0].date}T00:00:00Z`).getUTCDay();
+  const weeks = Math.max(53, Math.ceil((offset + calendar.length) / 7));
+  const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
   return (
-    <div className={`heatmap-wrap ${dark ? 'heatmap-dark' : ''}`}>
+    <div
+      className={`heatmap-wrap ${dark ? 'heatmap-dark' : ''}`}
+      style={{ '--calendar-weeks': weeks } as CSSProperties}
+    >
+      {showMonths && (
+        <div className="heat-months" aria-hidden="true">
+          {calendar.map(({ date }, index) =>
+            date.endsWith('-01') ? (
+              <span key={date} style={{ gridColumn: Math.floor((offset + index) / 7) + 1 }}>
+                {monthFormat.format(new Date(`${date}T00:00:00Z`))}
+              </span>
+            ) : null,
+          )}
+        </div>
+      )}
       <div
         className="heatmap"
         role="img"

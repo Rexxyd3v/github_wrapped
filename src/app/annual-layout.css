@@ -87,12 +87,6 @@
   font: 700 clamp(52px, 6.1vw, 90px)/0.95 var(--display);
   letter-spacing: -0.01em;
 }
-.annual-issue svg {
-  position: absolute;
-  right: 1px;
-  top: 3px;
-  color: var(--signal);
-}
 
 .annual-spread {
   display: grid;
@@ -356,10 +350,6 @@
   }
   .annual-issue > strong {
     font-size: 44px;
-  }
-  .annual-issue svg {
-    width: 16px;
-    height: 16px;
   }
   .annual-spread {
     grid-template-columns: minmax(0, 1fr);

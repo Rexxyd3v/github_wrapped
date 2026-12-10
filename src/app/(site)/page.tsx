@@ -4,6 +4,7 @@ import { ButtonLink } from '@/components/ui';
 import { LandingExperience } from '@/components/landing-experience';
 import { AnnualSignalBand } from '@/components/annual-signal-band';
 import { StickerCluster } from '@/components/page-sticker';
+import { StarSticker } from '@/components/star-sticker';
 import { lastCompleteYear } from '@/lib/validation';
 
 const chapters = [
@@ -20,6 +21,7 @@ export default function Home() {
       <section className="annual-front" aria-labelledby="annual-title">
         <div className="annual-title">
           <p className="signal-pulse">The developer annual</p>
+          <StarSticker shape="offset" />
           <h1 id="annual-title">
             <span className="annual-title-line split-ink">Your year</span>{' '}
             <span className="annual-title-line split-ink">in code.</span>
@@ -29,6 +31,7 @@ export default function Home() {
           <div className="annual-print">
             <section className="annual-build" aria-labelledby="annual-build-title">
               <p className="annual-build-label">How it works</p>
+              <StarSticker shape="classic" />
               <h2 id="annual-build-title">Build your report</h2>
               <ol>
                 <li>
@@ -50,6 +53,7 @@ export default function Home() {
             <div className="annual-issue">
               <span>Latest full year</span>
               <strong className="split-ink">{year}</strong>
+              <StarSticker shape="flare" />
             </div>
             <div className="annual-entry-copy">
               <div className="sticker-heading">
@@ -70,6 +74,7 @@ export default function Home() {
 
       <section className="annual-index" aria-labelledby="index-title">
         <div className="annual-section-intro">
+          <StarSticker shape="offset" />
           <h2 id="index-title">Inside the report</h2>
           <p>See what Git Wrapped looks for in your GitHub activity.</p>
           <Link className="annual-link" href="/about#how-it-works">

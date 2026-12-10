@@ -4,6 +4,7 @@ import { type ReactNode, useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { StickerCluster } from './page-sticker';
+import { StarAccents } from './star-sticker';
 
 const sections = {
   generate: { label: 'Create a report', stickers: ['terminal', 'calendar', 'build'] },
@@ -49,6 +50,7 @@ export function PageExperience({ children }: { children: ReactNode }) {
   );
   return (
     <div ref={scope} className="page-experience" data-page={route || 'home'}>
+      {route && <StarAccents />}
       {section && (
         <div className="page-registration">
           <span className="signal-pulse">

@@ -216,6 +216,147 @@
 .annual-entry .sticker-heading .sticker-cluster {
   margin-top: 8px;
 }
+.annual-title,
+.annual-build,
+.annual-section-intro {
+  position: relative;
+}
+.star-sticker {
+  position: absolute;
+  display: block;
+  height: auto;
+  color: #f8f7f2;
+  pointer-events: none;
+  overflow: visible;
+}
+.annual-title > .star-sticker {
+  top: 3px;
+  right: clamp(12px, 2vw, 34px);
+  width: clamp(25px, 2.65vw, 34px);
+  color: var(--signal-violet);
+  rotate: -12deg;
+  --shine-phase: -1.2s;
+}
+.annual-build > .star-sticker {
+  top: 14px;
+  right: clamp(20px, 4vw, 66px);
+  width: clamp(41px, 5.3vw, 78px);
+  rotate: 13deg;
+}
+.annual-issue > .star-sticker {
+  top: 50%;
+  right: 5%;
+  width: clamp(41px, 5.2vw, 78px);
+  translate: 0 -56%;
+  rotate: -10deg;
+  --shine-phase: -2.3s;
+}
+.annual-section-intro > .star-sticker {
+  top: -34px;
+  right: 13%;
+  width: clamp(25px, 3vw, 40px);
+  color: var(--signal);
+  rotate: 8deg;
+  --shine-phase: -3.5s;
+}
+:is(.page-experience, .story-page, .error-page, .loading-screen):has(> .star-accents) {
+  position: relative;
+}
+.star-accents {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.star-accents > .star-sticker[data-shape='offset'] {
+  top: 7px;
+  left: 49%;
+  width: clamp(16px, 2vw, 29px);
+  color: var(--signal-violet);
+  rotate: -12deg;
+  --shine-phase: -1.2s;
+}
+.star-accents > .star-sticker[data-shape='classic'] {
+  top: 31%;
+  right: clamp(3px, 1vw, 12px);
+  width: clamp(17px, 2.3vw, 33px);
+  rotate: 13deg;
+}
+.star-accents > .star-sticker[data-shape='flare'] {
+  bottom: 18%;
+  left: clamp(3px, 1vw, 12px);
+  width: clamp(16px, 2vw, 28px);
+  color: var(--signal);
+  rotate: -10deg;
+  --shine-phase: -3.5s;
+}
+.page-experience > .star-accents > .star-sticker[data-shape='classic'] {
+  right: clamp(-40px, -3vw, -17px);
+}
+.page-experience > .star-accents > .star-sticker[data-shape='flare'] {
+  left: clamp(-38px, -2.85vw, -17px);
+}
+.page-experience:has(> .star-accents) .route-content .star-accents {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .star-sticker-shine {
+    transform-origin: center;
+    animation: outlined-star-shine 4.8s var(--shine-phase, 0s) ease-in-out infinite;
+  }
+}
+@keyframes outlined-star-shine {
+  0%,
+  100% {
+    opacity: 0.72;
+    scale: 0.95;
+  }
+  35%,
+  50% {
+    opacity: 1;
+    scale: 1.06;
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+}
+@media (max-width: 760px) {
+  .annual-build > .star-sticker {
+    top: 3px;
+    right: 20px;
+    width: 32px;
+  }
+  .annual-issue > .star-sticker {
+    position: static;
+    align-self: end;
+    width: 42px;
+    margin-top: 9px;
+    translate: none;
+  }
+  .annual-section-intro > .star-sticker {
+    top: -12px;
+    right: 8%;
+  }
+  .star-accents > .star-sticker[data-shape='offset'] {
+    top: -6px;
+    left: 46%;
+  }
+  .story-page > .star-accents > .star-sticker[data-shape='offset'] {
+    top: 3px;
+  }
+  .story-page > .star-accents > .star-sticker[data-shape='classic'] {
+    right: -8px;
+  }
+  .story-page > .star-accents > .star-sticker[data-shape='flare'] {
+    left: -8px;
+  }
+}
+@media (max-width: 680px) {
+  .page-experience > .star-accents > .star-sticker[data-shape='classic'] {
+    right: -15px;
+  }
+  .page-experience > .star-accents > .star-sticker[data-shape='flare'] {
+    left: -15px;
+  }
+}
 .annual-signal-band {
   display: flex;
   justify-content: flex-start;

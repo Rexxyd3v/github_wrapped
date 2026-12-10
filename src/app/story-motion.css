@@ -13,7 +13,134 @@
     color 0.22s,
     background-color 0.22s;
 }
+.immersive-story .story-account {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.story-avatar {
+  display: grid;
+  flex: none;
+  width: 28px;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  color: var(--on-signal);
+  background: var(--signal-violet);
+  font: 12px/1 var(--mono);
+}
+.story-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.immersive-story .story-visual:is(.story-visual-1, .story-visual-7) {
+  min-height: 0;
+  padding: 0;
+}
+.story-cover {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: clamp(18px, 2.4vw, 32px);
+}
+.story-portrait {
+  justify-self: center;
+  width: min(66%, 226px);
+  padding: 5px;
+  border: 1px solid var(--on-signal);
+  background: var(--ink);
+  box-shadow:
+    6px 7px 0 var(--on-signal),
+    -5px -4px 0 var(--signal-violet);
+  rotate: -4deg;
+}
+.story-portrait .story-avatar {
+  width: 100%;
+  font-size: clamp(40px, 8vw, 82px);
+}
+.story-calendar {
+  --calendar-gap: clamp(1px, 0.2vw, 3px);
+  min-width: 0;
+  width: 100%;
+  padding: 10px clamp(10px, 1.5vw, 20px) 12px;
+  border: 1px solid #556141;
+  background: #151913;
+  color: var(--ink);
+}
+.story-calendar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 44px;
+}
+.story-calendar-head h2 {
+  font: 13px/1.35 var(--mono);
+  text-transform: uppercase;
+}
+.story-calendar-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  color: var(--signal);
+  background: transparent;
+  font-size: 13px;
+}
+.story-calendar-head button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.story-calendar > .muted {
+  font-size: 13px;
+}
+.immersive-story .story-calendar .heatmap-wrap {
+  width: 100%;
+  overflow: visible;
+  padding-bottom: 2px;
+}
+.immersive-story .story-calendar :is(.heatmap, .heat-months) {
+  display: grid;
+  grid-template-columns: repeat(var(--calendar-weeks), minmax(0, 1fr));
+  gap: var(--calendar-gap);
+  min-width: 0;
+}
+.immersive-story .story-calendar .heatmap {
+  grid-template-rows: repeat(7, auto);
+}
+.immersive-story .story-calendar .heatmap .heat-day {
+  width: 100%;
+  height: auto;
+  border-radius: 1px;
+  aspect-ratio: 1;
+}
+.story-calendar .heat-months {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font: 10px/1.2 var(--mono);
+}
+.immersive-story[data-chapter='7'] .story-body {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: clamp(16px, 3vw, 32px);
+  min-height: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .story-portrait {
+    animation: portrait-drift 6.5s 1s ease-in-out infinite;
+  }
+  .story-portrait .story-avatar {
+    animation: portrait-reveal 0.65s 0.12s cubic-bezier(0.16, 0.74, 0.23, 1) both;
+  }
+  .story-calendar .heatmap {
+    animation: heatmap-reveal 0.82s 0.2s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+  }
   .story-copy-column > :is(.story-eyebrow, .story-copy, .story-chapter-label) {
     animation: chapter-line 0.56s cubic-bezier(0.18, 0.7, 0.25, 1) both;
   }
@@ -40,6 +167,27 @@
   }
   .immersive-story .story-achievements > span:nth-of-type(3) {
     animation-delay: 180ms;
+  }
+}
+@keyframes portrait-drift {
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+@keyframes portrait-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes heatmap-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 @keyframes chapter-line {
@@ -88,5 +236,15 @@
   }
   .immersive-story .story-body[data-direction='backward'] {
     --scene-shift: -12px;
+  }
+  .immersive-story[data-chapter='1'] .story-body {
+    min-height: 0;
+    gap: 20px;
+  }
+  .story-portrait {
+    width: min(51%, 180px);
+  }
+  .story-calendar .heat-months {
+    font-size: 8px;
   }
 }

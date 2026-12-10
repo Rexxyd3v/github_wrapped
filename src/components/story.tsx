@@ -2,12 +2,14 @@
 import { useEffect, useCallback, useState, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { X, ArrowRight, ArrowLeft, FolderGit2, Code2, Trophy } from 'lucide-react';
 import type { WrappedReport } from '@/lib/types';
 import { Brand, ButtonLink } from './ui';
 import { Heatmap } from './heatmap';
 import { StickerCluster } from './page-sticker';
+import { StarAccents } from './star-sticker';
 import { formatMetric } from '@/lib/validation';
 
 const chapterStickers = [
@@ -21,6 +23,33 @@ const chapterStickers = [
   ['docs', 'share'],
   ['archive', 'share'],
 ] as const;
+
+function StoryAvatar({
+  avatarUrl,
+  username,
+  prominent = false,
+}: Pick<WrappedReport, 'avatarUrl' | 'username'> & { prominent?: boolean }) {
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const size = prominent ? 256 : 64;
+
+  return (
+    <span className="story-avatar">
+      {avatarUrl && avatarUrl !== failedUrl ? (
+        <Image
+          src={avatarUrl}
+          alt={prominent ? `GitHub avatar for @${username}` : ''}
+          width={size}
+          height={size}
+          loading="eager"
+          unoptimized
+          onError={() => setFailedUrl(avatarUrl)}
+        />
+      ) : (
+        <span aria-hidden="true">{username.slice(0, 2).toUpperCase()}</span>
+      )}
+    </span>
+  );
+}
 
 export function Story({
   report,
@@ -112,6 +141,7 @@ export function Story({
     null,
   );
   const topLanguage = report.languages[0];
+  const hasCalendar = report.calendar.length > 0;
   const chapters = [
     {
       eyebrow: 'Your year in code',
@@ -195,6 +225,7 @@ export function Story({
   };
   return (
     <main ref={scope} id="main" className="story-page immersive-story" data-chapter={chapter + 1}>
+      <StarAccents />
       <div className="story-outside">
         <Link href={exitHref}>← Back to Wrapped</Link>
         <span>Your year. Nine chapters.</span>
@@ -224,7 +255,10 @@ export function Story({
           ))}
         </nav>
         <p className="story-account">
-          @{report.username} · {report.year}
+          {chapter !== 0 && <StoryAvatar avatarUrl={report.avatarUrl} username={report.username} />}
+          <span>
+            @{report.username} · {report.year}
+          </span>
         </p>
         <div
           key={chapter}
@@ -259,14 +293,30 @@ export function Story({
             </span>
           </div>
           <div className={`story-visual story-visual-${chapter + 1}`}>
-            {(chapter === 0 || chapter === 8) && (
+            {chapter === 0 && (
+              <div className="story-cover">
+                <div className="story-portrait">
+                  <StoryAvatar avatarUrl={report.avatarUrl} username={report.username} prominent />
+                </div>
+                <section className="story-calendar" aria-labelledby="cover-calendar-title">
+                  <div className="story-calendar-head">
+                    <h2 id="cover-calendar-title">Contribution calendar</h2>
+                    {hasCalendar && (
+                      <button type="button" onClick={() => go(6)}>
+                        View calendar <ArrowRight size={14} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <Heatmap calendar={report.calendar} dark />
+                </section>
+              </div>
+            )}
+            {chapter === 8 && (
               <div className="story-art-type" aria-hidden="true">
-                {chapter === 0 ? String(report.year).slice(0, 2) : 'git'}
+                git
                 <br />
-                {chapter === 0 ? String(report.year).slice(2) : 'next.'}
-                <small>
-                  {chapter === 0 ? 'A YEAR IN THE MAKING' : 'YOUR NEXT CHAPTER IS UNWRITTEN'}
-                </small>
+                next.
+                <small>YOUR NEXT CHAPTER IS UNWRITTEN</small>
               </div>
             )}
             {chapter === 1 && report.calendar.length > 0 && (
@@ -355,8 +405,13 @@ export function Story({
                 </tbody>
               </table>
             )}
-            {chapter === 6 && report.calendar.length > 0 && (
-              <Heatmap calendar={report.calendar} dark />
+            {chapter === 6 && (
+              <section className="story-calendar" aria-labelledby="year-calendar-title">
+                <div className="story-calendar-head">
+                  <h2 id="year-calendar-title">{report.year} contribution calendar</h2>
+                </div>
+                <Heatmap calendar={report.calendar} dark showMonths />
+              </section>
             )}
             {chapter === 7 && (
               <div className="story-achievements">
@@ -387,15 +442,12 @@ export function Story({
                 {topLanguage && <span>{topLanguage.name} led the way.</span>}
               </div>
             )}
-            {[2, 5, 6].includes(chapter) &&
-              ((chapter === 2 && !report.languages.length) ||
-                (chapter === 5 && !peak) ||
-                (chapter === 6 && !report.calendar.length)) && (
-                <div className="chapter-art unavailable-art">
-                  <Code2 size={88} strokeWidth={1.1} aria-hidden="true" />
-                  <p>Some work lives beyond the graph.</p>
-                </div>
-              )}
+            {((chapter === 2 && !report.languages.length) || (chapter === 5 && !peak)) && (
+              <div className="chapter-art unavailable-art">
+                <Code2 size={88} strokeWidth={1.1} aria-hidden="true" />
+                <p>Some work lives beyond the graph.</p>
+              </div>
+            )}
           </div>
         </div>
         <div className="story-footer">
