@@ -55,9 +55,9 @@ test('a generated report has nine navigable chapters and exports a PNG', async (
   await page.getByRole('link', { name: 'Keep & share' }).click();
   await expect(page.getByRole('heading', { name: 'A year worth keeping.' })).toBeVisible();
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download image' }).click();
+  await page.getByRole('button', { name: 'Download PNG' }).click();
   const image = await download;
-  expect(image.suggestedFilename()).toBe('git-wrapped-test-developer-2025.png');
+  expect(image.suggestedFilename()).toBe('git-wrapped-test-developer-2025-poster-story.png');
   const png = await readFile((await image.path())!);
   expect(png.readUInt32BE(16)).toBe(1080);
   expect(png.readUInt32BE(20)).toBe(1920);

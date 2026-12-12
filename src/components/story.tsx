@@ -8,6 +8,7 @@ import { X, ArrowRight, ArrowLeft, FolderGit2, Code2, Trophy } from 'lucide-reac
 import type { WrappedReport } from '@/lib/types';
 import { Brand, ButtonLink } from './ui';
 import { Heatmap } from './heatmap';
+import { useMusicMotion } from './use-music-motion';
 import { StickerCluster } from './page-sticker';
 import { StarAccents } from './star-sticker';
 import { formatMetric } from '@/lib/validation';
@@ -82,6 +83,8 @@ export function Story({
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
   const [soundError, setSoundError] = useState(false);
+  const [beatSync, setBeatSync] = useState(true);
+  const { connect, lastBeat } = useMusicMotion(soundtrack, scope, sound && beatSync);
   const autoNext = playing && chapter < 8;
   const go = useCallback(
     (next: number) => {
@@ -111,20 +114,39 @@ export function Story({
   }, []);
   useEffect(() => {
     if (!autoNext) return;
-    const timer = window.setTimeout(() => go(chapter + 1), chapterSeconds * 1000);
+    let beatTimer: ReturnType<typeof setInterval> | undefined;
+    const timer = window.setTimeout(() => {
+      if (!sound || !beatSync) {
+        go(chapter + 1);
+        return;
+      }
+      const readyAt = performance.now();
+      beatTimer = setInterval(() => {
+        if (lastBeat.current >= readyAt || performance.now() - readyAt >= 1200) {
+          clearInterval(beatTimer);
+          go(chapter + 1);
+        }
+      }, 50);
+    }, chapterSeconds * 1000);
     const pauseWhenHidden = () => {
       if (document.hidden) setPlaying(false);
     };
     document.addEventListener('visibilitychange', pauseWhenHidden);
     return () => {
       window.clearTimeout(timer);
+      clearInterval(beatTimer);
       document.removeEventListener('visibilitychange', pauseWhenHidden);
     };
-  }, [autoNext, chapter, go]);
+  }, [autoNext, chapter, go, sound, beatSync, lastBeat]);
 
   async function playSoundtrack(audio: HTMLAudioElement) {
     setSoundError(false);
     try {
+      try {
+        await connect();
+      } catch {
+        setBeatSync(false);
+      }
       audio.volume = 0.45;
       await audio.play();
     } catch (error) {
@@ -181,6 +203,7 @@ export function Story({
         /INPUT|SELECT|TEXTAREA/.test((event.target as HTMLElement).tagName)
       )
         return;
+      if ((event.target as HTMLElement).closest('.heat-interactive')) return;
       if (event.key === 'ArrowRight') {
         event.preventDefault();
         go(chapter + 1);
@@ -339,6 +362,14 @@ export function Story({
               </option>
             ))}
           </select>
+          <button type="button" aria-pressed={beatSync} onClick={() => setBeatSync(!beatSync)}>
+            Beat sync {beatSync ? 'on' : 'off'}
+          </button>
+          <span className="story-audio-meter" aria-hidden="true">
+            {Array.from({ length: 8 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </span>
           {soundError && <span role="status">Soundtrack unavailable</span>}
         </div>
         <nav className="story-progress" aria-label="Story chapters">
@@ -520,7 +551,13 @@ export function Story({
                 <div className="story-calendar-head">
                   <h2 id="year-calendar-title">{report.year} contribution calendar</h2>
                 </div>
-                <Heatmap calendar={report.calendar} dark showMonths />
+                <div
+                  onPointerDown={() => setPlaying(false)}
+                  onFocusCapture={() => setPlaying(false)}
+                  onChangeCapture={() => setPlaying(false)}
+                >
+                  <Heatmap calendar={report.calendar} dark showMonths interactive />
+                </div>
               </section>
             )}
             {chapter === 7 && (

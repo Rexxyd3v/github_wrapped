@@ -12,6 +12,7 @@ import './about.css';
 import './edition-motion.css';
 import './report-gallery.css';
 import './create.css';
+import './report-tools.css';
 import { SessionProvider } from '@/components/session';
 
 export const metadata: Metadata = {

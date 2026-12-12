@@ -1,9 +1,10 @@
 'use client';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { toPng } from 'html-to-image';
-import { Download, Copy, LoaderCircle, Check } from 'lucide-react';
+import { CardStudio } from './card-studio';
+import { ReportAnalysis } from './report-analysis';
+import { Copy, LoaderCircle, Check } from 'lucide-react';
 import { useReport } from './use-report';
 import { useSession } from './session';
 import { Badge, Button, ButtonLink, Notice } from './ui';
@@ -19,7 +20,7 @@ export function ReportSummary({ id }: { id: string }) {
     [failure, setFailure] = useState(''),
     [duplicate, setDuplicate] = useState<string | null>(null),
     [copied, setCopied] = useState(false);
-  const art = useRef<HTMLDivElement>(null);
+
   if (loading)
     return (
       <div className="loading-screen">
@@ -83,29 +84,6 @@ export function ReportSummary({ id }: { id: string }) {
       );
     } catch (e) {
       setFailure(e instanceof Error ? e.message : 'Could not save sharing settings.');
-    } finally {
-      setBusy('');
-    }
-  }
-  async function download() {
-    if (!art.current) return;
-    setBusy('download');
-    setFailure('');
-    try {
-      await document.fonts.ready;
-      const dataUrl = await toPng(art.current, {
-        width: 540,
-        height: 960,
-        pixelRatio: 2,
-        cacheBust: true,
-      });
-      const link = document.createElement('a');
-      link.download = `git-wrapped-${report.username}-${report.year}.png`;
-      link.href = dataUrl;
-      link.click();
-      setMessage('Your 1080 × 1920 card is ready.');
-    } catch {
-      setFailure('The image could not be created. Try again in a current browser.');
     } finally {
       setBusy('');
     }
@@ -229,19 +207,6 @@ export function ReportSummary({ id }: { id: string }) {
               )}
             </>
           )}
-          <h3>Download your card</h3>
-          <div className="pill-row">
-            <Badge>Portrait · 1080 × 1920</Badge>
-            <Badge>PNG</Badge>
-          </div>
-          <Button secondary disabled={!!busy} onClick={download}>
-            {busy === 'download' ? (
-              <LoaderCircle className="spin" size={17} />
-            ) : (
-              <Download size={17} />
-            )}
-            {busy === 'download' ? 'Creating image…' : 'Download image'}
-          </Button>
         </div>
       </div>
       <details className="card source-notes">
@@ -252,11 +217,8 @@ export function ReportSummary({ id }: { id: string }) {
           ))}
         </ul>
       </details>
-      <div className="download-art" aria-hidden="true">
-        <div ref={art}>
-          <Showcase report={report} summary downloadable />
-        </div>
-      </div>
+      <CardStudio report={report} />
+      <ReportAnalysis report={report} />
     </>
   );
 }

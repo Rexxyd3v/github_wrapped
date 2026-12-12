@@ -22,6 +22,16 @@
 .effects-root .nav .nav-account[aria-current='page'] {
   border-color: var(--signal);
 }
+.effects-root .nav .nav-logout {
+  min-height: 44px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.nav-logout-error {
+  max-width: 220px;
+  font-size: 12px;
+  color: #ffb5a8;
+}
 
 .signin-spread {
   display: grid;

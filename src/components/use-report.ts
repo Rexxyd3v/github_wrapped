@@ -12,6 +12,8 @@ export function useReport(id: string) {
     async function load() {
       setLoading(true);
       setError('');
+      setSaved(null);
+      setEnvelope(null);
       try {
         const local = sessionStorage.getItem(`wrapped:${id}`);
         if (local) {
