@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { toPng } from 'html-to-image';
 import { Button, Notice } from './ui';
@@ -13,16 +14,41 @@ const palettes = {
   Paper: ['#f4f2e9', '#1b1e15'],
 } as const;
 type Layout = 'Poster' | 'Headline' | 'Tiles';
+
+async function inlineAvatar(url: string) {
+  if (!url) return '';
+  try {
+    const response = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return '';
+    const blob = await response.blob();
+    if (!blob.type.startsWith('image/')) return '';
+    const data = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+    const image = new window.Image();
+    image.src = data;
+    await image.decode();
+    return data;
+  } catch {
+    return '';
+  }
+}
+
 function CardArt({
   report,
   layout,
   palette,
   format,
+  avatar = report.avatarUrl,
 }: {
   report: WrappedReport;
   layout: Layout;
   palette: keyof typeof palettes;
   format: 'Story' | 'Square';
+  avatar?: string;
 }) {
   const [paper, ink] = palettes[palette];
   return (
@@ -31,9 +57,13 @@ function CardArt({
       style={{ '--studio-paper': paper, '--studio-ink': ink } as CSSProperties}
     >
       <header>
-        {report.avatarUrl && (
-          <Image src={report.avatarUrl} alt="" width={48} height={48} unoptimized />
-        )}
+        {avatar ? (
+          <Image src={avatar} alt="" width={48} height={48} unoptimized loading="eager" />
+        ) : report.avatarUrl ? (
+          <span className="studio-avatar-fallback" aria-hidden="true">
+            {report.username.slice(0, 2).toUpperCase()}
+          </span>
+        ) : null}
         <span>@{report.username}</span>
         <strong>{report.year}</strong>
       </header>
@@ -75,6 +105,7 @@ export function CardStudio({ report }: { report: WrappedReport }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [exportAvatar, setExportAvatar] = useState('');
   const art = useRef<HTMLDivElement>(null);
   async function download() {
     if (!art.current) return;
@@ -83,19 +114,13 @@ export function CardStudio({ report }: { report: WrappedReport }) {
     setStatus('');
     try {
       await document.fonts.ready;
-      const images = Array.from(art.current.querySelectorAll('img'));
-      await Promise.all(
-        images.map((img) =>
-          img.decode().catch(() => {
-            throw new Error('Your avatar could not load. Please retry the export.');
-          }),
-        ),
-      );
+      const avatar = await inlineAvatar(report.avatarUrl);
+      flushSync(() => setExportAvatar(avatar));
+      if (!art.current) return;
       const data = await toPng(art.current, {
         width: 540,
         height: format === 'Story' ? 960 : 540,
         pixelRatio: 2,
-        cacheBust: true,
       });
       const link = document.createElement('a');
       link.href = data;
@@ -166,7 +191,7 @@ export function CardStudio({ report }: { report: WrappedReport }) {
       </div>
       <div className="studio-export" aria-hidden="true">
         <div ref={art} style={{ width: 540, height: format === 'Story' ? 960 : 540 }}>
-          <CardArt {...props} />
+          <CardArt {...props} avatar={exportAvatar} />
         </div>
       </div>
     </section>

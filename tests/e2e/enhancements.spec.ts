@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { reportFixture } from '../fixtures/report';
 
-async function summary(page: import('@playwright/test').Page, saved = false) {
+async function summary(page: import('@playwright/test').Page, saved = false, avatarUrl = '') {
   await page.route('**/api/session', (route) =>
     route.fulfill({
       json: {
@@ -41,7 +41,7 @@ async function summary(page: import('@playwright/test').Page, saved = false) {
           `wrapped:${report.id}`,
           JSON.stringify({ report, receipt: 'test-only' }),
         ),
-      reportFixture,
+      { ...reportFixture, avatarUrl },
     );
   await page.goto(`/report/${reportFixture.id}`);
 }
@@ -63,10 +63,22 @@ test('insights, comparison, month selection and keyboard heatmap work', async ({
     fullPage: true,
   });
 });
-test('card studio exports selected square and portrait sizes', async ({ page }) => {
-  await summary(page);
+test('card studio exports with a GitHub avatar and falls back if it is unavailable', async ({
+  page,
+}) => {
+  const avatarUrl = 'https://avatars.githubusercontent.com/u/123?v=4';
+  let blockAvatar = false;
+  await page.route(avatarUrl, (route) => {
+    if (blockAvatar) return route.abort();
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#ff2277"/></svg>',
+    });
+  });
+  await summary(page, false, avatarUrl);
   await page.getByLabel('Layout', { exact: true }).selectOption('Tiles');
-  await page.getByRole('button', { name: 'Violet', exact: true }).click();
+  await page.getByRole('button', { name: 'Paper', exact: true }).click();
   for (const format of ['Square', 'Story']) {
     await page.getByLabel('Export size').selectOption(format);
     const pending = page.waitForEvent('download');
@@ -75,6 +87,12 @@ test('card studio exports selected square and portrait sizes', async ({ page }) 
     const png = await readFile((await download.path())!);
     expect(png.readUInt32BE(16)).toBe(1080);
     expect(png.readUInt32BE(20)).toBe(format === 'Square' ? 1080 : 1920);
+    if (format === 'Square') {
+      await expect(page.locator('.studio-export img')).toHaveAttribute('src', /^data:image\//);
+    } else {
+      await expect(page.locator('.studio-export .studio-avatar-fallback')).toHaveText('TE');
+    }
+    blockAvatar = true;
     await download.saveAs(`test-results/studio-${format}-${test.info().project.name}.png`);
   }
 });
